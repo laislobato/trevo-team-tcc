@@ -102,7 +102,7 @@ test('exemplos: 4 posts e 1 desenvolvedora, só uma vez', () => {
   assert.equal(seedExamples(db), true)
   assert.equal(seedExamples(db), false)
   assert.equal(posts.listPublicPosts(db).length, 4)
-  assert.equal(devs.listDevelopers(db).length, 2, 'Trevo Team + Coletivo Lume')
+  assert.equal(devs.listDevelopers(db).length, 2, 'Trevo Team + Estúdio Bakkisu')
   assert.equal(posts.listPublicPosts(db, 'patch').length, 1)
   assert.throws(() => posts.listPublicPosts(db, 'invalido'), /Tipo/)
 })
@@ -133,7 +133,7 @@ test('post público traz anterior e próximo', () => {
   const db = freshDb()
   seedExamples(db)
   const { post, previous, next } = posts.getPublicPost(db, 'the-treasure-in-the-deep-livro-de-regras')
-  assert.equal(post.developer.name, 'Coletivo Lume')
+  assert.equal(post.developer.name, 'Estúdio Bakkisu')
   assert.equal(previous.slug, 'never-lost-world-premiere') // mais antigo
   assert.equal(next.slug, 'manutencao-programada-outubro') // mais novo
   assert.equal(posts.getPublicPost(db, 'never-lost-world-premiere').post.developer.name, 'Trevo Team')
@@ -338,7 +338,7 @@ test('exemplos: 3 jogos ligados às desenvolvedoras, só uma vez', () => {
   const list = games.listPublicGames(db)
   assert.deepEqual(list.map((g) => g.slug), ['never-lost', 'pequeno-guardiao', 'the-treasure-in-the-deep'])
   assert.equal(list[0].developer.name, 'Trevo Team')
-  assert.equal(list[2].developer.name, 'Coletivo Lume')
+  assert.equal(list[2].developer.name, 'Estúdio Bakkisu')
   assert.deepEqual(list[2].platforms, ['Tabuleiro'])
   assert.equal(list[0].characters.length, 6)
 
@@ -355,7 +355,7 @@ test('banco antigo com posts ganha os jogos de exemplo, sem repetir os posts', (
   assert.equal(posts.listAllPosts(db).length, 1, 'não colocou os posts de exemplo')
   assert.equal(games.listAllGames(db).length, 3)
   assert.equal(games.getPublicGame(db, 'never-lost').game.developer.name, 'Trevo Team')
-  assert.equal(games.getPublicGame(db, 'the-treasure-in-the-deep').game.developer, null, 'Coletivo Lume não existe nesse banco')
+  assert.equal(games.getPublicGame(db, 'the-treasure-in-the-deep').game.developer, null, 'Estúdio Bakkisu não existe nesse banco')
 })
 
 test('jogo: criar, slug, rascunho fora do site e outros projetos', () => {
@@ -499,7 +499,8 @@ test('banners: exemplos criam um banner por jogo na página /jogo; a Home começ
   ])
   assert.equal(banners.listBanners(db, 'jogos')[0].alt, 'Never Lost')
   assert.deepEqual(banners.listBanners(db, 'home'), [])
-  assert.throws(() => banners.listBanners(db, 'blog'), (e) => e.status === 404)
+  assert.deepEqual(banners.listBanners(db, 'blog'), [])
+  assert.throws(() => banners.listBanners(db, 'loja'), (e) => e.status === 404)
 })
 
 test('banners: salvar troca a lista inteira, na ordem enviada', () => {
@@ -513,6 +514,23 @@ test('banners: salvar troca a lista inteira, na ordem enviada', () => {
   assert.deepEqual(banners.listBanners(db, 'home').map((b) => b.alt), ['Só um'])
   banners.replaceBanners(db, 'home', [])
   assert.deepEqual(banners.listBanners(db, 'home'), [], 'pode ficar sem banner')
+})
+
+test('banners: Sobre e Contact Us aceitam 1 arte de fundo, sem link e com descrição opcional', () => {
+  const db = freshDb()
+  for (const page of ['sobre', 'contato']) {
+    const saved = banners.replaceBanners(db, page, [{ image: '', alt: '', link: '/jogo/never-lost' }])
+    assert.equal(saved.length, 1)
+    assert.equal(saved[0].link, '', 'arte de fundo não tem link')
+    assert.throws(
+      () => banners.replaceBanners(db, page, [{ alt: 'Um' }, { alt: 'Dois' }]),
+      (e) => e.status === 400,
+      'só 1 imagem',
+    )
+  }
+  const blog = banners.replaceBanners(db, 'blog', [{ image: '', alt: 'Novidades', link: '/blog' }])
+  assert.equal(blog[0].link, '/blog')
+  assert.deepEqual(Object.keys(banners.listAllBanners(db)), ['home', 'jogos', 'blog', 'sobre', 'contato'])
 })
 
 test('banners: validação recusa dados ruins e não apaga a lista antiga', () => {

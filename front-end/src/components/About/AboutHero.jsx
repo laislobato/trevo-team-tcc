@@ -19,8 +19,8 @@
  * - Sem imagem, o card fica branco (lugar da foto).
  * - O cabeçalho flutua por cima da parte de cima da arte (ver About.jsx).
  *
- * Para trocar a arte de fundo: substitua src/assets/about-hero.webp
- * (ou importe outra imagem em BACKGROUND).
+ * Arte de fundo: vem do painel (Painel → Banners, "Sobre: arte de fundo do
+ * topo"). Sem arte cadastrada (ou sem a API), usa src/assets/about-hero.png.
  *
  * Props:
  * - title: título da seção (padrão: "SOBRE NÓS")
@@ -46,6 +46,7 @@ const LOADING_CARDS = [{ id: 'carregando-1' }, { id: 'carregando-2' }]
 
 export default function AboutHero({ title = 'SOBRE NÓS' }) {
   const [cards, setCards] = useState(null) // null = carregando
+  const [art, setArt] = useState('') // arte do painel ('' = arte padrão)
 
   // Busca os cards quando a página abre
   useEffect(() => {
@@ -54,6 +55,10 @@ export default function AboutHero({ title = 'SOBRE NÓS' }) {
       .getAboutCards()
       .then((list) => active && setCards(list))
       .catch(() => active && setCards([])) // sem a API: mostra só o título
+    api
+      .getBanners('sobre')
+      .then((list) => active && setArt(list[0]?.image || ''))
+      .catch(() => {}) // sem a API: fica a arte padrão
     return () => {
       active = false
     }
@@ -64,7 +69,7 @@ export default function AboutHero({ title = 'SOBRE NÓS' }) {
   return (
     <section className="about-hero" aria-labelledby="about-hero-title">
       {/* ========== ARTE DE FUNDO (só enfeite) ========== */}
-      <img className="about-hero-bg" src={BACKGROUND} alt="" aria-hidden="true" />
+      <img className="about-hero-bg" src={art || BACKGROUND} alt="" aria-hidden="true" />
 
       <div className="about-hero-inner">
         {/* ========== TÍTULO ========== */}

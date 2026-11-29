@@ -5,9 +5,12 @@
  * Trevo abre esta página (os estúdios não veem o menu e são mandados de
  * volta para /painel; a API também recusa).
  *
- * Duas listas, cada uma salva separado:
- * - Início           -> página inicial (/)
- * - Página de jogos  -> página inicial dos jogos (/jogo)
+ * Cinco listas, cada uma salva separado:
+ * - Início           -> carrossel da página inicial (/)
+ * - Página de jogos  -> carrossel da página inicial dos jogos (/jogo)
+ * - Blog             -> carrossel da página do blog (/blog)
+ * - Sobre            -> arte de fundo do topo da página Sobre (1 imagem)
+ * - Contact Us       -> arte de fundo do topo da página Contact Us (1 imagem)
  */
 
 // ===============================================
@@ -28,7 +31,7 @@ import '../../styles/globals.css'
 
 export default function AdminBanners() {
   const { run } = useAuth()
-  const [data, setData] = useState(null) // { home: [...], jogos: [...] }
+  const [data, setData] = useState(null) // { home: [...], jogos: [...], blog: [...], sobre: [...], contato: [...] }
   const [error, setError] = useState('')
   const [dirtyPages, setDirtyPages] = useState({}) // { home: true, jogos: false }
 
@@ -47,13 +50,14 @@ export default function AdminBanners() {
   return (
     <AdminLayout
       title="Banners"
-      subtitle="Imagens do carrossel do topo do site. Cada lista é salva separada."
+      subtitle="Imagens do topo das páginas do site. Cada lista é salva separada."
       crumbs={[{ label: 'Banners' }]}
       dirty={Object.values(dirtyPages).some(Boolean)}
     >
       <Alert tone="info">
         Tamanho recomendado: <strong>1600 × 520 px</strong>. O cabeçalho do site fica por cima da parte de cima da
-        imagem e, no celular, só o meio aparece. Até 8 banners por página.
+        imagem e, no celular, só o meio aparece. Até 8 banners por página. Nas artes de fundo do Sobre e do
+        Contact Us, use <strong>1600 × 800 px</strong>: o texto da página fica por cima, e a parte de baixo some no branco.
       </Alert>
 
       {error && <Alert tone="error">{error}</Alert>}
@@ -65,6 +69,12 @@ export default function AdminBanners() {
             onDirtyChange={handleDirty} />
           <BannerList page="jogos" title="Página de jogos (/jogo)" preview="/jogo" initial={data.jogos}
             onDirtyChange={handleDirty} />
+          <BannerList page="blog" title="Blog (/blog)" preview="/blog" initial={data.blog || []}
+            onDirtyChange={handleDirty} />
+          <BannerList page="sobre" title="Sobre: arte de fundo do topo" preview="/sobre" initial={data.sobre || []}
+            background onDirtyChange={handleDirty} />
+          <BannerList page="contato" title="Contact Us: arte de fundo do topo" preview="/contato"
+            initial={data.contato || []} background onDirtyChange={handleDirty} />
         </div>
       )}
     </AdminLayout>

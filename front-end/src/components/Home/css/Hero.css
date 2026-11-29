@@ -44,6 +44,14 @@
   overflow: hidden;
 }
 
+/* Blog: carrossel mais baixo, na faixa ciano de cantos arredondados */
+.hero--blog {
+  height: 460px;
+  background: var(--color-cyan);
+  border-radius: 0 0 8px 8px;
+  overflow: hidden;
+}
+
 .hero-track {
   display: flex;
   height: 100%;
@@ -161,6 +169,10 @@
 @media (max-width: 768px) {
   .hero {
     height: 380px;
+  }
+
+  .hero--blog {
+    height: 320px; /* igual à faixa antiga do blog */
   }
 
   .hero-arrow {

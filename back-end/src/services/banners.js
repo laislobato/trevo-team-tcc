@@ -1,9 +1,15 @@
 /**
  * SERVIÇO: banners
  * ================
- * Banners do carrossel do topo de duas páginas do site:
- *   'home'  -> página inicial (/)
- *   'jogos' -> página inicial dos jogos (/jogo)
+ * Banners do topo de cinco páginas do site:
+ *   'home'    -> carrossel da página inicial (/)
+ *   'jogos'   -> carrossel da página inicial dos jogos (/jogo)
+ *   'blog'    -> carrossel da página do blog (/blog)
+ *   'sobre'   -> arte de fundo do topo da página Sobre (/sobre), 1 imagem
+ *   'contato' -> arte de fundo do topo da página Contact Us (/contato), 1 imagem
+ *
+ * Nas páginas de arte de fundo, a imagem é só enfeite: a descrição é
+ * opcional e o banner não tem link. Sem imagem, o site usa a arte padrão.
  *
  * Só o admin da Trevo altera (a rota já bloqueia os estúdios).
  * O painel salva a LISTA INTEIRA de uma página de uma vez (com a ordem):
@@ -17,8 +23,12 @@ import * as v from './validate.js'
 // OPÇÕES E LIMITES
 // ===============================================
 
-export const BANNER_PAGES = ['home', 'jogos']
+export const BANNER_PAGES = ['home', 'jogos', 'blog', 'sobre', 'contato']
+export const BACKGROUND_PAGES = ['sobre', 'contato'] // arte de fundo: 1 imagem, sem link
 export const MAX_BANNERS = 8
+
+/** Quantos banners a página aceita */
+export const maxBanners = (page) => (BACKGROUND_PAGES.includes(page) ? 1 : MAX_BANNERS)
 
 function checkPage(page) {
   if (!BANNER_PAGES.includes(page)) throw new HttpError(404, 'Página de banners não encontrada.')
@@ -48,7 +58,7 @@ export function listBanners(db, page) {
   return db.prepare('SELECT * FROM banners WHERE page = ? ORDER BY position, id').all(page).map(toApi)
 }
 
-/** Banners das duas páginas, para o painel: { home: [...], jogos: [...] } */
+/** Banners de todas as páginas, para o painel: { home: [...], jogos: [...], blog: [...], ... } */
 export function listAllBanners(db) {
   return Object.fromEntries(BANNER_PAGES.map((page) => [page, listBanners(db, page)]))
 }
@@ -64,11 +74,12 @@ export function listAllBanners(db) {
 export function replaceBanners(db, page, banners) {
   checkPage(page)
   const errors = {}
-  const list = v.list(banners, 'banners', errors, MAX_BANNERS)
+  const background = BACKGROUND_PAGES.includes(page)
+  const list = v.list(banners, 'banners', errors, maxBanners(page))
   const clean = list.map((b, i) => ({
     image: v.image(b?.image, `banners.${i}.image`, errors),
-    alt: v.text(b?.alt, `banners.${i}.alt`, errors, { min: 2, max: 120, label: 'Descrição' }),
-    link: bannerLink(b?.link, `banners.${i}.link`, errors),
+    alt: v.text(b?.alt, `banners.${i}.alt`, errors, { min: background ? 0 : 2, max: 120, label: 'Descrição' }),
+    link: background ? '' : bannerLink(b?.link, `banners.${i}.link`, errors),
   }))
   if (Object.keys(errors).length) throw new HttpError(400, 'Confira os campos destacados.', errors)
 

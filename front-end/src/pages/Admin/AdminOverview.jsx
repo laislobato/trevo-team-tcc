@@ -91,7 +91,9 @@ function findIssues({ posts, games, banners, about, studio }, user) {
   if (banners) {
     if (!banners.home?.length) issues.push({ text: 'Página inicial sem banner', to: '/painel/banners' })
     if (!banners.jogos?.length) issues.push({ text: 'Página de jogos sem banner', to: '/painel/banners' })
-    const noAlt = [...(banners.home || []), ...(banners.jogos || [])].filter((b) => !b.alt?.trim())
+    if (!banners.blog?.length) issues.push({ text: 'Blog sem banner', to: '/painel/banners' })
+    // Só os carrosséis precisam de descrição (as artes de fundo são enfeite)
+    const noAlt = [...(banners.home || []), ...(banners.jogos || []), ...(banners.blog || [])].filter((b) => !b.alt?.trim())
     if (noAlt.length) {
       issues.push({ text: `${plural(noAlt.length, 'banner', 'banners')} sem descrição da imagem`, to: '/painel/banners' })
     }
@@ -207,8 +209,8 @@ export default function AdminOverview() {
     isAdmin
       ? {
           label: 'Banners no site',
-          n: (banners?.home?.length || 0) + (banners?.jogos?.length || 0),
-          hint: `Início ${banners?.home?.length || 0} · Jogos ${banners?.jogos?.length || 0}`,
+          n: ['home', 'jogos', 'blog', 'sobre', 'contato'].reduce((sum, p) => sum + (banners?.[p]?.length || 0), 0),
+          hint: `Início ${banners?.home?.length || 0} · Jogos ${banners?.jogos?.length || 0} · Blog ${banners?.blog?.length || 0} · Sobre ${banners?.sobre?.length || 0} · Contact ${banners?.contato?.length || 0}`,
           icon: BsImages,
           color: 'cyan',
           to: '/painel/banners',

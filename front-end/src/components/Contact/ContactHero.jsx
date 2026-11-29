@@ -21,15 +21,19 @@
  * - title:      título (padrão: "FALE COM A GENTE")
  * - subtitle:   frase laranja embaixo do título
  * - text:       texto curto de apresentação
- * - background: imagem de fundo (padrão: arte do Sobre)
+ * - background: imagem de fundo reserva (padrão: arte do Sobre puxada para laranja).
+ *   A arte cadastrada no painel (Painel → Banners, "Contact Us: arte de fundo
+ *   do topo") tem prioridade e aparece com as cores originais.
  */
 
 // ===============================================
 // IMPORTAÇÕES
 // ===============================================
 
+import { useEffect, useState } from 'react'
 import Art from '../shared/Art'
-import aboutArt from '../../assets/about-hero-orange.png'
+import { api } from '../../services/api'
+import aboutArt from '../../assets/about-hero.png'
 import './css/ContactHero.css'
 
 // ===============================================
@@ -42,10 +46,24 @@ export default function ContactHero({
   text = '',
   background = aboutArt,
 }) {
+  const [art, setArt] = useState('') // arte do painel ('' = imagem reserva)
+
+  useEffect(() => {
+    let active = true
+    api
+      .getBanners('contato')
+      .then((list) => active && setArt(list[0]?.image || ''))
+      .catch(() => {}) // sem a API: fica a imagem reserva
+    return () => {
+      active = false
+    }
+  }, [])
+
   return (
     <section className="contact-hero" aria-labelledby="contact-hero-title">
       {/* ========== ARTE DE FUNDO (só enfeite) ========== */}
-      <img className="contact-hero-bg" src={background} alt="" aria-hidden="true" />
+      <img className={`contact-hero-bg ${art ? 'contact-hero-bg--panel' : ''}`.trim()} src={art || background} alt=""
+        aria-hidden="true" />
 
       <div className="contact-hero-inner">
         {/* Estrelas de enfeite (depois viram artes) */}

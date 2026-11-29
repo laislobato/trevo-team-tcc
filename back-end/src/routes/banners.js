@@ -4,9 +4,12 @@
  * Públicas (site):
  *   GET /api/banners/home        -> banners da página inicial
  *   GET /api/banners/jogos       -> banners da página /jogo
+ *   GET /api/banners/blog        -> banners da página /blog
+ *   GET /api/banners/sobre       -> arte de fundo do topo da página Sobre
+ *   GET /api/banners/contato     -> arte de fundo do topo da página Contact Us
  *
  * Painel (só admin da Trevo):
- *   GET /api/admin/banners       -> { home: [...], jogos: [...] }
+ *   GET /api/admin/banners       -> { home: [...], jogos: [...], blog: [...], sobre: [...], contato: [...] }
  *   PUT /api/admin/banners/:page -> troca a lista da página { banners: [...] }
  */
 

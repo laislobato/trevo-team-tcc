@@ -13,8 +13,9 @@
  *                  não pode ser apagada; os integrantes dela aparecem na página About)
  * - posts       -> posts do blog (developer_id = estúdio dono do post)
  * - games       -> jogos (developer_id = estúdio dono do jogo)
- * - banners     -> banners do topo da Home ('home') e da página /jogo ('jogos');
- *                  só o admin da Trevo altera
+ * - banners     -> banners do topo das páginas: Home ('home'), /jogo ('jogos'),
+ *                  /blog ('blog') e as artes de fundo de /sobre ('sobre') e
+ *                  /contato ('contato'); só o admin da Trevo altera
  * - about_cards -> os 2 cards do topo da página About (só o admin da Trevo altera)
  * - meta        -> anotações internas (ex.: se os exemplos já foram criados)
  *
@@ -105,15 +106,7 @@ const SCHEMA = `
 
   CREATE INDEX IF NOT EXISTS games_developer ON games (developer_id);
 
-  CREATE TABLE IF NOT EXISTS banners (
-    id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    page       TEXT NOT NULL CHECK (page IN ('home', 'jogos')), -- página onde aparece
-    position   INTEGER NOT NULL DEFAULT 0,                      -- ordem no carrossel
-    image      TEXT NOT NULL DEFAULT '',
-    alt        TEXT NOT NULL DEFAULT '',                        -- descrição da imagem
-    link       TEXT NOT NULL DEFAULT '',                        -- para onde leva (opcional)
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-  );
+  ${bannersTable('banners')}
 
   CREATE INDEX IF NOT EXISTS banners_page ON banners (page, position);
 
@@ -132,6 +125,19 @@ const SCHEMA = `
     value TEXT NOT NULL
   );
 `
+
+/** Tabela de banners (usada também para atualizar bancos antigos, ver migrate) */
+function bannersTable(name) {
+  return `CREATE TABLE IF NOT EXISTS ${name} (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    page       TEXT NOT NULL CHECK (page IN ('home', 'jogos', 'blog', 'sobre', 'contato')), -- página onde aparece
+    position   INTEGER NOT NULL DEFAULT 0,                      -- ordem no carrossel
+    image      TEXT NOT NULL DEFAULT '',
+    alt        TEXT NOT NULL DEFAULT '',                        -- descrição da imagem
+    link       TEXT NOT NULL DEFAULT '',                        -- para onde leva (opcional)
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );`
+}
 
 /**
  * Atualiza bancos antigos sem apagar nada.
@@ -180,6 +186,26 @@ function migrate(db) {
       DEFAULT_ABOUT_CARDS.forEach((c, i) => insert.run(i, c.image, c.title, c.subtitle, c.text))
     }
     setMeta(db, 'about_cards', 'ok')
+  }
+
+  // 6) Banners do Blog, do Sobre e do Contact Us: bancos antigos só aceitavam
+  //    'home' e 'jogos'. O SQLite não muda essa regra numa tabela pronta, então a
+  //    tabela é refeita com a regra nova, copiando todos os banners que já existem.
+  const { sql: bannersSql = '' } = db.prepare(`SELECT sql FROM sqlite_master WHERE name = 'banners'`).get() || {}
+  if (!bannersSql.includes("'contato'")) {
+    db.exec('BEGIN')
+    try {
+      db.exec(bannersTable('banners_new'))
+      db.exec(`INSERT INTO banners_new (id, page, position, image, alt, link, created_at)
+               SELECT id, page, position, image, alt, link, created_at FROM banners`)
+      db.exec('DROP TABLE banners')
+      db.exec('ALTER TABLE banners_new RENAME TO banners')
+      db.exec('CREATE INDEX IF NOT EXISTS banners_page ON banners (page, position)')
+      db.exec('COMMIT')
+    } catch (err) {
+      db.exec('ROLLBACK')
+      throw err
+    }
   }
 
   db.exec('CREATE INDEX IF NOT EXISTS users_developer ON users (developer_id)')

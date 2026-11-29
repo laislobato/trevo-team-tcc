@@ -13,9 +13,14 @@
  * As mudanças só vão para o site quando clicar em "Salvar banners":
  * a lista inteira é enviada de uma vez, na ordem da tela.
  *
+ * Modo "arte de fundo" (background): para o topo das páginas Sobre e
+ * Contact Us. Aceita 1 imagem, sem descrição obrigatória e sem link;
+ * sem imagem, o site usa a arte padrão da página.
+ *
  * Props:
- * - page:          'home' | 'jogos'
+ * - page:          'home' | 'jogos' | 'blog' | 'sobre' | 'contato'
  * - title:         título do bloco
+ * - background:    true = arte de fundo (1 imagem, sem link)
  * - preview:       endereço da página no site (link "Ver página")
  * - initial:       banners que vieram da API
  * - onDirtyChange: avisa a página quando tem (ou deixa de ter) mudança sem salvar
@@ -35,14 +40,15 @@ import { useAuth } from '../../context/AuthContext'
 import { api } from '../../services/api'
 import './css/Admin.css'
 
-const MAX_BANNERS = 8 // igual ao back-end
+const MAX_BANNERS = 8 // igual ao back-end (as artes de fundo aceitam 1)
 const EMPTY_BANNER = { image: '', alt: '', link: '' }
 
 // ===============================================
 // COMPONENTE PRINCIPAL
 // ===============================================
 
-export default function BannerList({ page, title, preview, initial = [], onDirtyChange }) {
+export default function BannerList({ page, title, preview, initial = [], background = false, onDirtyChange }) {
+  const max = background ? 1 : MAX_BANNERS
   const { run } = useAuth()
   const [banners, setBanners] = useState(initial)
   const [saved, setSaved] = useState(initial) // como está no site
@@ -94,7 +100,7 @@ export default function BannerList({ page, title, preview, initial = [], onDirty
       )
       setBanners(result)
       setSaved(result)
-      setFeedback({ type: 'ok', text: 'Banners salvos. Já estão no site.' })
+      setFeedback({ type: 'ok', text: background ? 'Arte salva. Já está no site.' : 'Banners salvos. Já estão no site.' })
     } catch (err) {
       setErrors(err.details || {})
       setFeedback({ type: 'error', text: err.message })
@@ -110,7 +116,7 @@ export default function BannerList({ page, title, preview, initial = [], onDirty
       id={`banners-${page}`}
       title={
         <>
-          {title} <span className="admin-card-count">{banners.length}/{MAX_BANNERS}</span>
+          {title} <span className="admin-card-count">{banners.length}/{max}</span>
         </>
       }
       actions={
@@ -127,7 +133,11 @@ export default function BannerList({ page, title, preview, initial = [], onDirty
       )}
 
       {banners.length === 0 && (
-        <p className="admin-muted admin-gap">Nenhum banner. O site mostra o bloco ciano vazio até você adicionar um.</p>
+        <p className="admin-muted admin-gap">
+          {background
+            ? 'Nenhuma arte cadastrada. O site mostra a arte padrão da página.'
+            : 'Nenhum banner. O site mostra o bloco ciano vazio até você adicionar um.'}
+        </p>
       )}
 
       {/* ---------- Banners, na ordem do carrossel ---------- */}
@@ -143,14 +153,24 @@ export default function BannerList({ page, title, preview, initial = [], onDirty
               </div>
 
               <div className="admin-banner-fields">
-                <Field label="Descrição da imagem" hint="Lida por quem usa leitor de tela." error={fieldError(i, 'alt')}>
-                  <input value={banner.alt} maxLength={120} placeholder="Ex.: Lançamento de Maré Alta"
-                    onChange={(e) => set(i, 'alt', e.target.value)} />
-                </Field>
-                <Field label="Link (opcional)" error={fieldError(i, 'link')}>
-                  <input value={banner.link} placeholder="/jogo/never-lost ou https://..."
-                    onChange={(e) => set(i, 'link', e.target.value)} />
-                </Field>
+                {background ? (
+                  <Field label="Nome da arte (opcional)" hint="Só para a equipe se organizar: a arte é enfeite e não é lida pelo leitor de tela."
+                    error={fieldError(i, 'alt')}>
+                    <input value={banner.alt} maxLength={120} placeholder="Ex.: Arte verde do topo"
+                      onChange={(e) => set(i, 'alt', e.target.value)} />
+                  </Field>
+                ) : (
+                  <>
+                    <Field label="Descrição da imagem" hint="Lida por quem usa leitor de tela." error={fieldError(i, 'alt')}>
+                      <input value={banner.alt} maxLength={120} placeholder="Ex.: Lançamento de Never Lost"
+                        onChange={(e) => set(i, 'alt', e.target.value)} />
+                    </Field>
+                    <Field label="Link (opcional)" error={fieldError(i, 'link')}>
+                      <input value={banner.link} placeholder="/jogo/never-lost ou https://..."
+                        onChange={(e) => set(i, 'link', e.target.value)} />
+                    </Field>
+                  </>
+                )}
               </div>
 
               {/* Ordem e remover */}
@@ -173,9 +193,9 @@ export default function BannerList({ page, title, preview, initial = [], onDirty
         </ol>
       )}
 
-      {banners.length < MAX_BANNERS && (
+      {banners.length < max && (
         <button type="button" className="admin-add" onClick={add}>
-          <BsPlusLg aria-hidden="true" /> Adicionar banner
+          <BsPlusLg aria-hidden="true" /> {background ? 'Adicionar arte' : 'Adicionar banner'}
         </button>
       )}
 
@@ -195,7 +215,7 @@ export default function BannerList({ page, title, preview, initial = [], onDirty
             </button>
           )}
           <button type="button" className="admin-btn admin-btn--primary" onClick={handleSave} disabled={saving || !changed}>
-            {saving ? 'Salvando...' : 'Salvar banners'}
+            {saving ? 'Salvando...' : background ? 'Salvar arte' : 'Salvar banners'}
           </button>
         </div>
       </div>

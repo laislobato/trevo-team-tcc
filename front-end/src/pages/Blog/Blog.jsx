@@ -6,7 +6,7 @@
  *
  * Estrutura (de cima para baixo):
  * - Header (igual ao das outras páginas)
- * - BlogBanner  -> faixa ciano reservada para a arte
+ * - Hero        -> carrossel de banners do blog (Painel → Banners, lista "Blog")
  * - BlogHeading -> "Novidades das Equipes" com o enfeite de folhas
  * - BlogTabs    -> Todos, Anúncios, Patch Notes, Avisos e FAQ
  * - BlogCard    -> um card por post, alternando o lado da imagem
@@ -17,7 +17,10 @@
 import { useEffect, useState } from 'react'
 import Header from '../../components/shared/Header'
 import Footer from '../../components/shared/Footer'
-import BlogBanner from '../../components/Blog/BlogBanner'
+import Hero from '../../components/Home/Hero'
+
+// Banner reserva: faixa ciano vazia enquanto o painel não tiver banners para o blog
+const PLACEHOLDER_BANNERS = [{ image: '', alt: 'Novidades da Trevo Team', link: '' }]
 import BlogHeading from '../../components/Blog/BlogHeading'
 import BlogTabs from '../../components/Blog/BlogTabs'
 import BlogCard from '../../components/Blog/BlogCard'
@@ -89,7 +92,7 @@ export default function Blog() {
       {/* ========== CABEÇALHO POR CIMA DO BANNER ========== */}
       <div className="page-top">
         <Header flat />
-        <BlogBanner />
+        <Hero page="blog" banners={PLACEHOLDER_BANNERS} label="Destaques do blog" className="hero--blog" />
       </div>
 
       {/* ========== TÍTULO E ABAS ========== */}

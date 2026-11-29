@@ -22,9 +22,10 @@
  *   usa a prop "banners"; sem ela, usa DEFAULT_BANNERS abaixo.
  *
  * Props:
- * - page:    'home' | 'jogos' -> qual lista do painel usar
- * - banners: lista reserva [{ image, alt, link }]
- * - label:   nome do carrossel lido pelos leitores de tela
+ * - page:      'home' | 'jogos' | 'blog' -> qual lista do painel usar
+ * - banners:   lista reserva [{ image, alt, link }]
+ * - label:     nome do carrossel lido pelos leitores de tela
+ * - className: classe extra (ex.: "hero--blog", mais baixo, para o blog)
  *   ex.: <Hero page="home" />                                (página inicial)
  *        <Hero page="jogos" label="Jogos em destaque" />      (página /jogo)
  *
@@ -53,7 +54,7 @@ const LOADING_BANNERS = [{ image: '', alt: 'Carregando banners', link: '' }]
 const AUTOPLAY_MS = 6000
 
 
-export default function Hero({ page, banners: fallback = DEFAULT_BANNERS, label = 'Destaques da Trevo Team' }) {
+export default function Hero({ page, banners: fallback = DEFAULT_BANNERS, label = 'Destaques da Trevo Team', className = '' }) {
   // Banners do painel: null = carregando | [] = nenhum (usa a lista reserva)
   const [remote, setRemote] = useState(page ? null : [])
   const [current, setCurrent] = useState(0)
@@ -105,7 +106,7 @@ export default function Hero({ page, banners: fallback = DEFAULT_BANNERS, label 
 
   return (
     <section
-      className="hero"
+      className={`hero ${className}`.trim()}
       aria-roledescription="carrossel"
       aria-label={label}
       onMouseEnter={() => setPaused(true)}
