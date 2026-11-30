@@ -21,6 +21,8 @@
  *
  * Arte de fundo: vem do painel (Painel → Banners, "Sobre: arte de fundo do
  * topo"). Sem arte cadastrada (ou sem a API), usa src/assets/about-hero.png.
+ * Enquanto a API não responde, nenhuma arte aparece (assim a arte padrão não
+ * pisca antes da do painel), e a imagem surge aos poucos depois de carregar.
  *
  * Props:
  * - title: título da seção (padrão: "SOBRE NÓS")
@@ -46,7 +48,8 @@ const LOADING_CARDS = [{ id: 'carregando-1' }, { id: 'carregando-2' }]
 
 export default function AboutHero({ title = 'SOBRE NÓS' }) {
   const [cards, setCards] = useState(null) // null = carregando
-  const [art, setArt] = useState('') // arte do painel ('' = arte padrão)
+  const [art, setArt] = useState(null) // null = carregando, '' = arte padrão, ou o endereço da arte do painel
+  const [artReady, setArtReady] = useState(false) // a imagem já terminou de carregar
 
   // Busca os cards quando a página abre
   useEffect(() => {
@@ -58,7 +61,7 @@ export default function AboutHero({ title = 'SOBRE NÓS' }) {
     api
       .getBanners('sobre')
       .then((list) => active && setArt(list[0]?.image || ''))
-      .catch(() => {}) // sem a API: fica a arte padrão
+      .catch(() => active && setArt('')) // sem a API: arte padrão
     return () => {
       active = false
     }
@@ -69,7 +72,10 @@ export default function AboutHero({ title = 'SOBRE NÓS' }) {
   return (
     <section className="about-hero" aria-labelledby="about-hero-title">
       {/* ========== ARTE DE FUNDO (só enfeite) ========== */}
-      <img className="about-hero-bg" src={art || BACKGROUND} alt="" aria-hidden="true" />
+      {art !== null && (
+        <img className={`about-hero-bg ${artReady ? 'is-ready' : ''}`.trim()} src={art || BACKGROUND} alt=""
+          aria-hidden="true" onLoad={() => setArtReady(true)} />
+      )}
 
       <div className="about-hero-inner">
         {/* ========== TÍTULO ========== */}

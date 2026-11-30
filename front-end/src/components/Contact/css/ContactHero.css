@@ -27,7 +27,8 @@
   max-width: none;
   object-fit: cover;
   object-position: center top;
-  opacity: 0.55; /* clareia o rascunho para o texto aparecer */
+  opacity: 0; /* invisível até a imagem carregar (ver .is-ready) */
+  transition: opacity 0.4s ease;
   /* PROVISÓRIO: puxa a arte verde do Sobre para laranja.
      Com a arte própria da Contact, apague esta linha. */
   filter: hue-rotate(-75deg) saturate(1.3);
@@ -35,6 +36,10 @@
   -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
   pointer-events: none;
+}
+
+.contact-hero-bg.is-ready {
+  opacity: 0.55; /* clareia a arte para o texto aparecer */
 }
 
 /* Arte cadastrada no painel: já vem laranja, sem o filtro */

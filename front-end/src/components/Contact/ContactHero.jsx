@@ -46,14 +46,15 @@ export default function ContactHero({
   text = '',
   background = aboutArt,
 }) {
-  const [art, setArt] = useState('') // arte do painel ('' = imagem reserva)
+  const [art, setArt] = useState(null) // null = carregando, '' = imagem reserva, ou o endereço da arte do painel
+  const [artReady, setArtReady] = useState(false) // a imagem já terminou de carregar
 
   useEffect(() => {
     let active = true
     api
       .getBanners('contato')
       .then((list) => active && setArt(list[0]?.image || ''))
-      .catch(() => {}) // sem a API: fica a imagem reserva
+      .catch(() => active && setArt('')) // sem a API: imagem reserva
     return () => {
       active = false
     }
@@ -62,8 +63,16 @@ export default function ContactHero({
   return (
     <section className="contact-hero" aria-labelledby="contact-hero-title">
       {/* ========== ARTE DE FUNDO (só enfeite) ========== */}
-      <img className={`contact-hero-bg ${art ? 'contact-hero-bg--panel' : ''}`.trim()} src={art || background} alt=""
-        aria-hidden="true" />
+      {/* Só aparece depois da resposta da API, para a imagem reserva não piscar antes da arte do painel */}
+      {art !== null && (
+        <img
+          className={['contact-hero-bg', art && 'contact-hero-bg--panel', artReady && 'is-ready'].filter(Boolean).join(' ')}
+          src={art || background}
+          alt=""
+          aria-hidden="true"
+          onLoad={() => setArtReady(true)}
+        />
+      )}
 
       <div className="contact-hero-inner">
         {/* Estrelas de enfeite (depois viram artes) */}

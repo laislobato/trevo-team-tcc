@@ -27,11 +27,16 @@
   max-width: none;
   object-fit: cover;
   object-position: center top;
-  opacity: 0.6; /* clareia o rascunho para o texto aparecer */
+  opacity: 0; /* invisível até a imagem carregar (ver .is-ready) */
+  transition: opacity 0.4s ease;
   /* Some aos poucos no branco, embaixo */
   -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
   pointer-events: none;
+}
+
+.about-hero-bg.is-ready {
+  opacity: 0.6; /* clareia a arte para o texto aparecer */
 }
 
 .about-hero-inner {
