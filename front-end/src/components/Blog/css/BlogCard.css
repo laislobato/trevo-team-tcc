@@ -1,9 +1,9 @@
 /**
  * ESTILOS: BlogCard
  * =================
- * Card de post da lista: imagem com moldura de folhas e texto ao lado.
- * As folhas são lóbulos com contorno preto, desenhados em SVG
- * e repetidos na vertical ao longo da borda da imagem.
+ * Card de post da lista: imagem com a decoração de trevos e borboletas
+ * (src/assets/deco-blog.png) saindo de trás dela, e texto ao lado.
+ * A arte é cortada na borda direita, que fica escondida atrás da imagem.
  */
 
 /* ================================================
@@ -27,13 +27,13 @@
 }
 
 /* ================================================
-   IMAGEM + MOLDURA DE FOLHAS
+   IMAGEM + DECORAÇÃO DE TREVOS
    ================================================ */
 
 .blog-card-media {
   position: relative;
   display: block;
-  /* A imagem e as folhas sobem juntas, porque o movimento é aplicado aqui */
+  /* A imagem e a decoração sobem juntas, porque o movimento é aplicado aqui */
   transition: transform var(--transition-normal);
 }
 
@@ -59,26 +59,25 @@
   object-fit: cover;
 }
 
-/* Folhas: faixa de lóbulos (desenhados em SVG) na frente da borda da imagem
-   (z-index 2, a imagem fica atrás com z-index 1).
-   Cada lóbulo tem contorno preto e uma nervura, como no protótipo. */
-.blog-card-leaves {
+/* Decoração: trevos e borboletas atrás da imagem (z-index 0; a imagem
+   fica na frente com z-index 1). Um pouco mais alta que a imagem, com a
+   borda direita 40px escondida atrás dela. */
+.blog-card-deco {
   position: absolute;
   z-index: 0;
-  top: 0;
-  bottom: 0;
-  left: -50px;
-  width: 60px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='90' viewBox='0 0 60 90'%3E%3Cpath d='M60 2C14 2 3 28 3 45s11 43 57 43' fill='%23A8CBB3' stroke='%23000' stroke-width='3'/%3E%3Cpath d='M58 45C42 43 30 40 17 33' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 60px 90px repeat-y;
+  top: -12%;
+  bottom: -12%;
+  right: calc(100% - 40px);
+  aspect-ratio: 666 / 1000; /* mesma proporção da arte */
+  background: url('../../../assets/deco-blog.png') right center / contain no-repeat;
   pointer-events: none;
 }
 
-/* Card invertido: folhas laranja, espelhadas, na borda direita */
-.blog-card--reverse .blog-card-leaves {
-  left: auto;
-  right: -50px;
+/* Card invertido: a mesma arte, espelhada, na borda direita */
+.blog-card--reverse .blog-card-deco {
+  right: auto;
+  left: calc(100% - 40px);
   transform: scaleX(-1);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='90' viewBox='0 0 60 90'%3E%3Cpath d='M60 2C14 2 3 28 3 45s11 43 57 43' fill='%23F8906A' stroke='%23000' stroke-width='3'/%3E%3Cpath d='M58 45C42 43 30 40 17 33' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
 /* Etiqueta do tipo de post (ex.: World Premiere) */
@@ -156,6 +155,19 @@
   .blog-card-media {
     width: min(250px, 80%);
     margin: 0 auto;
+  }
+
+  /* No celular a decoração fica menor (o que passar da tela é cortado
+     pelo overflow-x do .blog-page) */
+  .blog-card-deco {
+    top: 4%;
+    bottom: 4%;
+    right: calc(100% - 30px);
+  }
+
+  .blog-card--reverse .blog-card-deco {
+    right: auto;
+    left: calc(100% - 30px);
   }
 
   .blog-card-title {

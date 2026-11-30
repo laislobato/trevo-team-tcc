@@ -1,15 +1,16 @@
 /**
  * COMPONENTE: BlogCard
  * ====================
- * Um post na lista do blog: imagem com moldura de folhas de um lado
- * e o texto do outro. Os cards alternam o lado e a cor das folhas:
+ * Um post na lista do blog: imagem com a decoração de trevos e borboletas
+ * (src/assets/deco-blog.png) saindo de um lado e o texto do outro.
+ * Os cards alternam o lado:
  *
- *   card par:   [imagem + folhas verdes à esquerda]  [texto]
- *   card ímpar: [texto]  [imagem + folhas laranja à direita]
+ *   card par:   [trevos + imagem]  [texto]
+ *   card ímpar: [texto]  [imagem + trevos espelhados]
  *
  * Props:
  * - post:    um item de data/posts.js
- * - reverse: true = imagem à direita (folhas laranja)
+ * - reverse: true = imagem à direita (decoração espelhada)
  */
 
 import { Link } from 'react-router-dom'
@@ -22,9 +23,9 @@ export default function BlogCard({ post, reverse = false }) {
 
   return (
     <article className={`blog-card ${reverse ? 'blog-card--reverse' : ''}`}>
-      {/* 🖼️ IMAGEM COM MOLDURA DE FOLHAS */}
+      {/* 🖼️ IMAGEM COM A DECORAÇÃO DE TREVOS */}
       <Link to={link} className="blog-card-media" tabIndex={-1} aria-hidden="true">
-        <span className="blog-card-leaves"></span>
+        <span className="blog-card-deco"></span>
         <span className="blog-card-image">
           {post.cover && <img src={post.cover} alt="" />}
           <span className="blog-card-tag">{POST_TYPES[post.type]}</span>
