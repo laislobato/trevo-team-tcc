@@ -33,7 +33,7 @@
 // ===============================================
 
 import { useEffect, useState } from 'react'
-import background from '../../assets/about-hero.png'
+import background from '../../assets/background.png'
 import { api } from '../../services/api'
 import './css/Abouthero.css'
 
