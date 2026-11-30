@@ -33,7 +33,7 @@
 import { useEffect, useState } from 'react'
 import Art from '../shared/Art'
 import { api } from '../../services/api'
-import aboutArt from '../../assets/about-hero.png'
+import aboutArt from '../../assets/background.png'
 import './css/ContactHero.css'
 
 // ===============================================
