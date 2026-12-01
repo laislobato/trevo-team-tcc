@@ -152,22 +152,37 @@
     order: 0;
   }
 
+  /* No celular a imagem fica menor e centralizada, com a decoração
+     saindo dos dois lados */
   .blog-card-media {
-    width: min(250px, 80%);
+    width: min(250px, 60%);
     margin: 0 auto;
   }
 
-  /* No celular a decoração fica menor (o que passar da tela é cortado
-     pelo overflow-x do .blog-page) */
-  .blog-card-deco {
-    top: 4%;
-    bottom: 4%;
-    right: calc(100% - 30px);
+  /* Lado esquerdo: a decoração do JSX, sem espelhar (também nos cards
+     invertidos, que no celular ficam iguais aos outros) */
+  .blog-card-deco,
+  .blog-card--reverse .blog-card-deco {
+    top: 6%;
+    bottom: 6%;
+    left: auto;
+    right: calc(100% - 36px);
+    transform: none;
   }
 
-  .blog-card--reverse .blog-card-deco {
-    right: auto;
-    left: calc(100% - 30px);
+  /* Lado direito: a mesma arte, espelhada, feita com ::after
+     (não precisa de outro elemento no JSX) */
+  .blog-card-media::after {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    top: 6%;
+    bottom: 6%;
+    left: calc(100% - 36px);
+    aspect-ratio: 666 / 1000;
+    background: url('../../../assets/deco-blog.png') right center / contain no-repeat;
+    transform: scaleX(-1);
+    pointer-events: none;
   }
 
   .blog-card-title {
