@@ -53,12 +53,12 @@ const socials = [
 
 // Páginas ("href" = rota do App.jsx)
 const links = [
-  { label: 'Games', href: '/jogo' },
-  { label: 'Contact Us', href: '/contato' },
-  { label: 'About', href: '/sobre' },
+  { label: 'Jogos', href: '/jogo' },
+  { label: 'Contato', href: '/contato' },
+  { label: 'Sobre', href: '/sobre' },
   { label: 'Blog', href: '/blog' },
   { label: 'FAQ', href: '/blog?aba=faq' }, // abre o blog direto na aba FAQ
-  { label: 'Privacy', href: '/privacidade' },
+  { label: 'Privacidade', href: '/privacidade' },
 ]
 
 // ===============================================

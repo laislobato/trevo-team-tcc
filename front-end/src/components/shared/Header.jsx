@@ -33,9 +33,9 @@ import './css/Header.css'
 
 // Páginas do menu: "to" é a rota definida no App.jsx
 const navItems = [
-  { label: 'Games', to: '/jogo', end: true },
-  { label: 'Contact Us', to: '/contato' },
-  { label: 'About', to: '/sobre' },
+  { label: 'Jogos', to: '/jogo', end: true },
+  { label: 'Contato', to: '/contato' },
+  { label: 'Sobre', to: '/sobre' },
   { label: 'Blog', to: '/blog' },
 ]
 
