@@ -57,7 +57,7 @@ export default function App() {
   // Busca os jogos e os comentários quando a página abre
   useEffect(() => {
     let active = true
-    document.title = 'Jogos | Trevo Team'
+    document.title = 'Home | Trevo Team'
 
     getReviews().then((list) => active && setReviews(list))
     getGames()

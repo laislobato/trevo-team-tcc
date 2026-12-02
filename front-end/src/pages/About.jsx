@@ -42,6 +42,7 @@ export default function About() {
   useEffect(() => {
     let active = true
     api
+    document.title = 'Sobre | Trevo Team'
       .getTeam()
       .then((team) => active && setMembers(team.members))
       .catch((err) => {

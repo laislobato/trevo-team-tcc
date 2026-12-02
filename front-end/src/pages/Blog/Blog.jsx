@@ -54,6 +54,7 @@ export default function Blog() {
   // Busca os posts uma vez, quando a página abre
   useEffect(() => {
     let active = true // evita atualizar a tela se a pessoa já saiu da página
+    document.title = 'Blog | Trevo Team'
     api
       .getPosts()
       .then((data) => {
