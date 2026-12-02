@@ -7,7 +7,7 @@
  *
  * Computador:
  *   ┌────────╱───────────────────────────────────────────────────────────────┐
- *   │ (logo)╱        GAMES | CONTACT US | ABOUT | BLOG |  (Steam)(Xbox)(Nintendo) │
+ *   │ (logo)╱   JOGOS | CONTATO | SOBRE | BLOG |  Steam Xbox Switch PlayStation Epic │
  *   │  ⬤  ╱─────────────────────────────────────────────────────────────────┘
  *   └───╱    <- canto ciano atrás do círculo
  *
@@ -44,6 +44,8 @@ const socials = [
   { label: 'Steam', url: '#' },
   { label: 'Xbox', url: '#' },
   { label: 'Nintendo Switch', url: '#' },
+  { label: 'PlayStation', url: '#' },
+  { label: 'Epic Games', url: '#' },
 ]
 
 export default function Header({ flat = false }) {

@@ -194,25 +194,23 @@
   margin: 0;
   padding: 0;
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 14px;
 }
 
-/* Bolinha preta com o ícone na cor da faixa */
+/* Ícone sozinho, sem bolinha, na cor do texto
+   (preto no tema claro, claro no tema escuro) */
 .header-social {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--color-text);
-  color: var(--color-on-text); /* ícone branco (no tema escuro fica escuro, para contrastar com a bolinha clara) */
+  color: var(--color-text);
   transition: transform var(--transition-normal);
 }
 
 .header-social svg {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
 }
 
 .header-social:hover {
@@ -296,14 +294,13 @@
     font-size: 0.875rem;
   }
 
-  .header-social {
-    width: 24px;
-    height: 24px;
+  .header-socials {
+    gap: 12px;
   }
 
   .header-social svg {
-    width: 14px;
-    height: 14px;
+    width: 18px;
+    height: 18px;
   }
 }
 
@@ -383,14 +380,15 @@
 
   /* Redes em linha, embaixo das páginas */
   .header-socials {
-    gap: var(--spacing-sm);
+    gap: 22px;
     padding-top: var(--spacing-xs);
     border-top: 1px solid var(--color-line-soft);
   }
 
+  /* Ícones maiores no celular, mais fáceis de tocar */
   .header-social svg {
-    width: 18px;
-    height: 18px;
+    width: 24px;
+    height: 24px;
   }
 }
 
