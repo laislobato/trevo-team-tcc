@@ -37,7 +37,9 @@
 }
 
 /* Arco branco: meia elipse (só a metade de baixo), presa no topo da faixa.
-   Fica toda dentro do rodapé: não cobre nada da seção de cima. */
+   Fica toda dentro do rodapé: não cobre nada da seção de cima.
+   A cor tem que ser a mesma do fundo da página: quem usa outro fundo
+   (ex.: Blog e Contato, com --color-surface) muda a variável --footer-curve. */
 .footer::before {
   content: '';
   position: absolute;
@@ -47,7 +49,7 @@
   width: var(--bowl-w);
   height: var(--bowl-h);
   border-radius: 0 0 50% 50% / 0 0 100% 100%;
-  background: var(--color-bg);
+  background: var(--footer-curve, var(--color-bg));
   transform: translateX(-50%);
 }
 

@@ -13,6 +13,7 @@
   width: 100%;
   overflow-x: hidden; /* evita rolagem horizontal no celular */
   background: var(--color-surface);
+  --footer-curve: var(--color-surface); /* o arco do footer acompanha o fundo da página */
 }
 
 /* Texto só para leitores de tela (não aparece na tela) */
